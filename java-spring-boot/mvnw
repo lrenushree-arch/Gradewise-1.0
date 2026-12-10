@@ -1,0 +1,18 @@
+#!/bin/sh
+# Apache Maven Wrapper (only-script mode)
+set -e
+WRAPPER_DIR="$(cd "$(dirname "$0")" && pwd)"
+MAVEN_PROJECTBASEDIR="${MAVEN_BASEDIR:-$WRAPPER_DIR}"
+MVN_EXEC="mvn"
+if command -v mvn >/dev/null 2>&1; then
+  exec "$MVN_EXEC" "$@"
+fi
+mkdir -p "$HOME/.m2/wrapper/dists"
+ZIP="$HOME/.m2/wrapper/dists/apache-maven-3.9.9-bin.zip"
+DIST="$HOME/.m2/wrapper/dists/apache-maven-3.9.9"
+if [ ! -d "$DIST" ]; then
+  echo "Downloading Apache Maven 3.9.9..."
+  curl -fsSL "https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip" -o "$ZIP"
+  unzip -q "$ZIP" -d "$HOME/.m2/wrapper/dists"
+fi
+exec "$DIST/bin/mvn" "$@"

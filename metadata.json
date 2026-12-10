@@ -1,0 +1,6 @@
+{
+  "name": "GradeWise",
+  "description": "VTU Academic Calculator, SGPA/CGPA Tracker, and Target SGPA Predictor for Engineering Students",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
