@@ -5,15 +5,15 @@ A standalone **100% Java** web application for VTU SGPA/CGPA calculation, 4-sche
 ## Key Features
 - **All 4 VTU Schemes Supported**:
   - **VTU 2025 Scheme (NCrF)**: Semesters 1–4 verified; 1-credit Skill Labs with External Exam; Semesters 5–8 draft scheme tracking.
-  - **VTU 2022 Scheme (CBCS / OBE)**: All 8 semesters verified across branches (50:50 weightage, IPCC, AEC, labs).
-  - **VTU 2021 Scheme (NEP CBCS)**: All 8 semesters verified across branches.
-  - **VTU 2018 Scheme (CBCS 40:60)**: All 8 semesters verified with authentic 40:60 calculations and S/A/B/C/D/E/F grading scale.
+  - **VTU 2022 Scheme (CBCS / OBE)**: All 8 semesters verified across all 8 branches (64 combinations, 50:50 weightage, IPCC, AEC, labs).
+  - **VTU 2021 Scheme (NEP CBCS)**: All 8 semesters verified across 7 branches (56 combinations).
+  - **VTU 2018 Scheme (CBCS 40:60)**: All 8 semesters verified across 6 branches (48 combinations) with authentic 40:60 calculations and S/A/B/C/D/E/F grading scale.
 - **232 Analyzed Matrix Entries**:
-  - Full multi-scheme audit matrix (VTU 2025: 64, VTU 2022: 56, VTU 2021: 56, VTU 2018: 56).
-  - Scheme filter tabs: All Schemes (232), VTU 2025 (64), VTU 2022 (56), VTU 2021 (56), VTU 2018 (56).
+  - Full multi-scheme audit matrix (VTU 2025: 64, VTU 2022: 64, VTU 2021: 56, VTU 2018: 48).
+  - Scheme filter buttons: All Schemes (232), VTU 2025 (64), VTU 2022 (64), VTU 2021 (56), VTU 2018 (48).
   - Direct links to verified syllabus PDFs on `vtu.ac.in`.
 - **Pre-Seeded SQLite Database**:
-  - Bundled with 1,950 verified subjects and 232 verification records in `gradewise_java.db` and resource seed TSVs.
+  - Bundled with 1,950 verified subjects (NSS excluded) and 232 verification records in `gradewise_java.db` and resource seed TSVs.
   - Zero external JSON parser dependencies required.
 - **1st-Year Cycle Support**:
   - Physics Cycle (P-Cycle) and Chemistry Cycle (C-Cycle) for Semesters 1 and 2.

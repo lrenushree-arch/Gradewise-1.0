@@ -1,5 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import type {
   AdminUsageStats,
@@ -30,12 +31,109 @@ import { seedInitialVtu2025Verification } from './vtuVerifier.ts';
 
 let dbInstance: DatabaseSync | null = null;
 
+function isDatabaseHealthy(db: DatabaseSync): boolean {
+  try {
+    const rows = db.prepare('PRAGMA integrity_check(10)').all() as Array<{
+      integrity_check?: string;
+    }>;
+    return rows.length === 1 && rows[0]?.integrity_check === 'ok';
+  } catch {
+    return false;
+  }
+}
+
+function trySalvageRows(corruptDb: DatabaseSync, table: string): Record<string, unknown>[] {
+  try {
+    return corruptDb.prepare(`SELECT * FROM "${table}"`).all() as Record<string, unknown>[];
+  } catch {
+    return [];
+  }
+}
+
+function openOrRepairDatabase(resolved: string): DatabaseSync {
+  let db = new DatabaseSync(resolved);
+  db.exec('PRAGMA busy_timeout = 5000;');
+
+  if (!isDatabaseHealthy(db)) {
+    try {
+      db.exec('REINDEX;');
+    } catch {
+      // Ignore REINDEX error and rebuild cleanly below
+    }
+
+    if (!isDatabaseHealthy(db) && resolved !== ':memory:') {
+      const salvagedUsers = trySalvageRows(db, 'users');
+      const salvagedRecords = trySalvageRows(db, 'student_semester_records');
+      const salvagedAdminCfg = trySalvageRows(db, 'admin_config');
+      const salvagedSchemes = trySalvageRows(db, 'vtu_schemes');
+      const salvagedBranches = trySalvageRows(db, 'vtu_branches');
+      const salvagedSubjOverrides = trySalvageRows(db, 'subject_overrides');
+      const salvagedDocOverrides = trySalvageRows(db, 'doc_overrides');
+      const salvagedDrafts = trySalvageRows(db, 'syllabus_drafts');
+
+      try {
+        db.close();
+      } catch {
+        // Ignore close error on malformed file
+      }
+
+      for (const suffix of ['', '-wal', '-shm', '-journal']) {
+        const target = `${resolved}${suffix}`;
+        if (fs.existsSync(target)) {
+          fs.rmSync(target, { force: true });
+        }
+      }
+
+      db = new DatabaseSync(resolved);
+      db.exec('PRAGMA busy_timeout = 5000;');
+      db.exec('PRAGMA journal_mode = DELETE;');
+      db.exec('PRAGMA foreign_keys = ON;');
+      initializeSchema(db);
+
+      const copyRows = (table: string, rows: Record<string, unknown>[]) => {
+        if (rows.length === 0) return;
+        const cols = Object.keys(rows[0]);
+        if (cols.length === 0) return;
+        const placeholders = cols.map(() => '?').join(', ');
+        const stmt = db.prepare(
+          `INSERT OR IGNORE INTO "${table}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${placeholders})`
+        );
+        for (const r of rows) {
+          try {
+            stmt.run(...cols.map((c) => r[c] as string | number | null));
+          } catch {
+            // Skip invalid salvaged rows
+          }
+        }
+      };
+
+      copyRows('admin_config', salvagedAdminCfg);
+      copyRows('users', salvagedUsers);
+      copyRows('student_semester_records', salvagedRecords);
+      copyRows('vtu_schemes', salvagedSchemes);
+      copyRows('vtu_branches', salvagedBranches);
+      copyRows('subject_overrides', salvagedSubjOverrides);
+      copyRows('doc_overrides', salvagedDocOverrides);
+      copyRows('syllabus_drafts', salvagedDrafts);
+      return db;
+    }
+  }
+
+  // Switch from WAL to atomic DELETE journal mode to prevent sidecar corruption across restarts
+  try {
+    db.exec('PRAGMA wal_checkpoint(TRUNCATE);');
+  } catch {
+    // Ignore if not currently in WAL mode
+  }
+  db.exec('PRAGMA journal_mode = DELETE;');
+  db.exec('PRAGMA foreign_keys = ON;');
+  return db;
+}
+
 export function getDb(dbPath?: string): DatabaseSync {
   if (dbInstance) return dbInstance;
   const resolved = dbPath ?? path.resolve(process.cwd(), 'gradewise.db');
-  const db = new DatabaseSync(resolved);
-  db.exec('PRAGMA journal_mode = WAL;');
-  db.exec('PRAGMA foreign_keys = ON;');
+  const db = openOrRepairDatabase(resolved);
   initializeSchema(db);
   seedCatalogIfEmpty(db);
   dbInstance = db;

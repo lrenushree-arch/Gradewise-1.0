@@ -19,6 +19,10 @@ public final class DatabaseManager implements AutoCloseable {
 
   public DatabaseManager(String dbFilePath) throws SQLException {
     this.conn = DriverManager.getConnection("jdbc:sqlite:" + dbFilePath);
+    try (Statement pragma = conn.createStatement()) {
+      pragma.execute("PRAGMA busy_timeout = 5000;");
+      pragma.execute("PRAGMA journal_mode = DELETE;");
+    }
     initializeSchema();
     seedDatabase();
   }
@@ -102,7 +106,6 @@ public final class DatabaseManager implements AutoCloseable {
       if (rs.next()) count = rs.getInt(1);
     }
     if (count >= 1000) {
-      // Purge NSS courses from calculator catalog
       try (Statement purge = conn.createStatement()) {
         purge.executeUpdate(
             "DELETE FROM vtu_subjects WHERE subject_code LIKE '%NSS%' OR subject_code LIKE '%NSK%' OR subject_name LIKE '%National Service Scheme%'");
@@ -128,7 +131,6 @@ public final class DatabaseManager implements AutoCloseable {
               if (line.isBlank()) continue;
               String[] parts = line.split("\t", -1);
               if (parts.length >= 11) {
-                // Skip NSS / PE / Yoga from calculator view
                 String code = parts[5];
                 String name = parts[6];
                 if (code.contains("NSS") || code.contains("NSK") || name.toLowerCase().contains("national service scheme")) {
@@ -159,7 +161,6 @@ public final class DatabaseManager implements AutoCloseable {
             System.err.println("Could not load vtu_subjects_seed.tsv: " + e.getMessage());
           }
         } else {
-          // Fallback programmatic seed
           for (VtuSubject s : VtuCatalog.buildVerifiedSubjects()) {
             ps.setString(1, s.id());
             ps.setString(2, s.schemeId().name());
@@ -272,7 +273,6 @@ public final class DatabaseManager implements AutoCloseable {
   public synchronized List<VtuSubject> querySubjects(
       SchemeId scheme, BranchCode branch, int semester, FirstYearCycle cycle) {
     VerificationRecord rec = getVerificationRecord(scheme, branch, semester);
-    // Strict rule: never serve unverified VTU 2025 subjects for Sem 5-8
     if (scheme == SchemeId.VTU_2025 && (rec == null || rec.status() != VerificationStatus.VERIFIED)) {
       return List.of();
     }
@@ -335,7 +335,6 @@ public final class DatabaseManager implements AutoCloseable {
     } catch (SQLException e) {
       throw new RuntimeException(e);
     }
-    // Fallback if not found in database table
     boolean hasSubj = !getSubjectCodes(scheme, branch, semester).isEmpty();
     VerificationStatus vs = hasSubj ? VerificationStatus.VERIFIED : VerificationStatus.NOT_YET_PUBLISHED;
     return new VerificationRecord(
@@ -349,7 +348,7 @@ public final class DatabaseManager implements AutoCloseable {
   public synchronized List<VerificationRecord> queryAllVerifications(SchemeId schemeFilter) {
     List<VerificationRecord> out = new ArrayList<>();
     String sql = schemeFilter == null
-        ? "SELECT * FROM syllabus_verification ORDER BY scheme_id, branch_code, semester"
+        ? "SELECT * FROM syllabus_verification ORDER BY scheme_id DESC, branch_code, semester"
         : "SELECT * FROM syllabus_verification WHERE scheme_id = ? ORDER BY branch_code, semester";
     try (PreparedStatement ps = conn.prepareStatement(sql)) {
       if (schemeFilter != null) {

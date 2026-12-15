@@ -26,6 +26,10 @@ public final class VtuCalculator {
     return 0;
   }
 
+  public static int gradePointFor(int totalMarks, boolean passedOverall) {
+    return gradePointFor(totalMarks, passedOverall, SchemeId.VTU_2025);
+  }
+
   public static String letterGradeFor(int gp, SchemeId scheme) {
     if (scheme == SchemeId.VTU_2018) {
       return switch (gp) {

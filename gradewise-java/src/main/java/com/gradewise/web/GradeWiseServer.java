@@ -60,9 +60,9 @@ public final class GradeWiseServer {
           } catch (Exception ignored) {
           }
         },
-        0,
-        6,
-        TimeUnit.HOURS);
+        10,
+        6 * 3600,
+        TimeUnit.SECONDS);
 
     HttpServer server = HttpServer.create(new InetSocketAddress("0.0.0.0", PORT), 0);
     server.createContext("/", ex -> handleCalculatorPage(ex, db));
@@ -184,9 +184,10 @@ public final class GradeWiseServer {
       body.append("<div class='card ").append(boxClass).append("'>");
       body.append("<h2 style='margin:0 0 8px;font-size:18px'>").append(verif != null ? esc(verif.status().label) : "Not Yet Published").append("</h2>");
       body.append("<p style='margin:0 0 10px'>").append(verif != null ? esc(verif.verificationReason()) : "No verified official syllabus PDF available for this combination.").append("</p>");
-      
       if (branch == BranchCode.AIDS && (scheme == SchemeId.VTU_2021 || scheme == SchemeId.VTU_2018)) {
         body.append("<div style='font-size:13px;color:var(--muted)'><b>Branch Note:</b> Artificial Intelligence &amp; Data Science (AIDS) was introduced under the VTU 2022 Scheme. For 2018/2021 Schemes, please select CSE, ISE, or AIML.</div>");
+      } else if (branch == BranchCode.AIML && scheme == SchemeId.VTU_2018) {
+        body.append("<div style='font-size:13px;color:var(--muted)'><b>Branch Note:</b> Artificial Intelligence &amp; Machine Learning (AIML) was introduced under the VTU 2021 Scheme. For the 2018 Scheme, please select CSE or ISE.</div>");
       } else {
         body.append("<div style='font-size:13px'><b>Official Syllabus PDF Link:</b> Not available (omitted until verified)<br>");
         body.append("<b>Source Page:</b> <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>https://vtu.ac.in/en/b-e-scheme-syllabus/</a>");
@@ -442,15 +443,14 @@ public final class GradeWiseServer {
     List<VerificationRecord> rows = db.queryAllVerifications(filterScheme);
     List<VerificationHistoryEntry> hist = db.queryVerificationHistory(40);
 
-    long totalAnalyzed = allRows.size(); // 232 combinations
+    long totalAnalyzed = allRows.size();
     long verified = allRows.stream().filter(r -> r.status() == VerificationStatus.VERIFIED).count();
     long notice = allRows.stream().filter(r -> r.status() == VerificationStatus.OFFICIAL_NOTICE_ONLY).count();
     long notPub = allRows.stream().filter(r -> r.status() == VerificationStatus.NOT_YET_PUBLISHED).count();
-    long failed = allRows.stream().filter(r -> r.status() == VerificationStatus.VERIFICATION_FAILED).count();
 
     StringBuilder body = new StringBuilder();
     body.append("<div class='card' style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px'>");
-    body.append("<div><h1 style='margin:0 0 4px;font-size:22px'>VTU Multi-Scheme Official Verification Audit (232 Entries Analyzed)</h1>");
+    body.append("<div><h1 style='margin:0 0 4px;font-size:22px'>VTU Multi-Scheme Official Verification Audit (").append(totalAnalyzed).append(" Entries Analyzed)</h1>");
     body.append("<p class='muted' style='margin:0;font-size:13px'>Strict audit across all 4 VTU Schemes (2025, 2022, 2021, 2018) verified against <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>vtu.ac.in</a>.</p></div>");
     body.append("<form method='post' action='/verification/recheck'><button type='submit' class='btn'>Run Live vtu.ac.in PDF Recheck Now</button></form>");
     body.append("</div>");
@@ -462,10 +462,9 @@ public final class GradeWiseServer {
     body.append("<div class='card'><div class='muted' style='font-size:12px'>Not Yet Published</div><div class='kpi'>").append(notPub).append(" (ME Sem 5–8)</div></div>");
     body.append("</div>");
 
-    // Scheme Filter Bar
     body.append("<div class='card' style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'>");
     body.append("<span style='font-size:13px;font-weight:700'>Filter Scheme:</span>");
-    body.append("<a class='btn ").append(filterScheme == null ? "" : "sec").append("' href='/verification'>All Schemes (232)</a>");
+    body.append("<a class='btn ").append(filterScheme == null ? "" : "sec").append("' href='/verification'>All Schemes (").append(totalAnalyzed).append(")</a>");
     for (SchemeId sc : SchemeId.values()) {
       long scCount = allRows.stream().filter(r -> r.schemeId() == sc).count();
       body.append("<a class='btn ").append(filterScheme == sc ? "" : "sec").append("' href='/verification?scheme=").append(sc.name()).append("'>")
@@ -474,7 +473,7 @@ public final class GradeWiseServer {
     body.append("</div>");
 
     String tableTitle = filterScheme == null
-        ? "VTU Multi-Scheme Official Verification Matrix (232 Entries Analyzed)"
+        ? "VTU Multi-Scheme Official Verification Matrix (" + totalAnalyzed + " Entries Analyzed)"
         : filterScheme.displayName + " Verification Matrix (" + rows.size() + " Entries)";
 
     body.append("<div class='card'><h2 style='margin:0 0 12px;font-size:17px'>").append(esc(tableTitle)).append("</h2><div style='overflow-x:auto'><table>");

@@ -339,11 +339,18 @@ public final class Vtu2025Verifier {
             String phyText = cache.computeIfAbsent(VtuCatalog.VTU_2025_PHY_CYCLE_PDF, u -> safeFetch(u));
             String chemText = cache.computeIfAbsent(VtuCatalog.VTU_2025_CHEM_CYCLE_PDF, u -> safeFetch(u));
             if (phyText == null || chemText == null) {
-              rec = new VerificationRecord(
-                  SchemeId.VTU_2025, "2025 Scheme", branch, sem, VerificationStatus.VERIFICATION_FAILED,
-                  null, VtuCatalog.VTU_SOURCE_PAGE, null, now,
-                  "Failed to download official 1st/2nd Semester PDFs from vtu.ac.in.",
-                  List.of(), List.of("HTTP/PDF fetch failure"));
+              if ("SCHEDULED_RECHECK".equals(triggerType)) {
+                VerificationRecord existing = db.getVerificationRecord(SchemeId.VTU_2025, branch, sem);
+                rec = (existing != null && existing.status() == VerificationStatus.VERIFIED)
+                    ? existing
+                    : baselineRecord(branch, sem, now);
+              } else {
+                rec = new VerificationRecord(
+                    SchemeId.VTU_2025, "2025 Scheme", branch, sem, VerificationStatus.VERIFICATION_FAILED,
+                    null, VtuCatalog.VTU_SOURCE_PAGE, null, now,
+                    "Failed to download official 1st/2nd Semester PDFs from vtu.ac.in.",
+                    List.of(), List.of("HTTP/PDF fetch failure"));
+              }
             } else {
               ValidationOutcome out = validatePdfContent(
                   branch, sem, VtuCatalog.VTU_2025_PHY_CYCLE_PDF, phyText + "\n" + chemText, expectedCodes, true);
@@ -359,11 +366,18 @@ public final class Vtu2025Verifier {
           String url = sem == 3 ? spec.sem3Url() : spec.sem4Url();
           String txt = cache.computeIfAbsent(url, this::safeFetch);
           if (txt == null) {
-            rec = new VerificationRecord(
-                SchemeId.VTU_2025, "2025 Scheme", branch, sem, VerificationStatus.VERIFICATION_FAILED,
-                null, VtuCatalog.VTU_SOURCE_PAGE, spec.schemeUrl(), now,
-                "Candidate syllabus PDF could not be fetched/parsed from " + url,
-                List.of(), List.of("PDF inaccessible or corrupt"));
+            if ("SCHEDULED_RECHECK".equals(triggerType)) {
+              VerificationRecord existing = db.getVerificationRecord(SchemeId.VTU_2025, branch, sem);
+              rec = (existing != null && existing.status() == VerificationStatus.VERIFIED)
+                  ? existing
+                  : baselineRecord(branch, sem, now);
+            } else {
+              rec = new VerificationRecord(
+                  SchemeId.VTU_2025, "2025 Scheme", branch, sem, VerificationStatus.VERIFICATION_FAILED,
+                  null, VtuCatalog.VTU_SOURCE_PAGE, spec.schemeUrl(), now,
+                  "Candidate syllabus PDF could not be fetched/parsed from " + url,
+                  List.of(), List.of("PDF inaccessible or corrupt"));
+            }
           } else {
             ValidationOutcome out = validatePdfContent(branch, sem, url, txt, expectedCodes, false);
             rec = new VerificationRecord(
