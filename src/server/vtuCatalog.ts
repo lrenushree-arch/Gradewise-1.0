@@ -1172,7 +1172,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
       { code: '1BCSL306', name: 'Data Structures Laboratory', cat: 'PCCL', credits: 1, type: 'Laboratory', pattern: 'LAB_50_50' },
       { code: aecCourse.code, name: aecCourse.name, cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
       { code: '1BCP308', name: 'Community Project (Project-Based Learning) / Societal Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-      { code: '1BNSS309', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
     ]);
   }
 
@@ -1186,7 +1185,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCVL306', name: 'Building CAD and 3D Modelling Lab', cat: 'PCCL', credits: 1, type: 'Laboratory', pattern: 'LAB_50_50' },
     { code: '1BCVL307A', name: 'MATLAB & Spreadsheet Applications for Civil Engineering (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCP308', name: 'Community Project (Project-Based Learning) / Societal Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSS309', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
 
   // VTU 2025 Sem 3 for ECE, EEE, ME — Verified against 3ecsyll.pdf, 34eeeyll.pdf, 34mecsyll.pdf (21 Credits each)
@@ -1199,7 +1197,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BECL306', name: 'Analog Electronics and Linear Integrated Circuits Lab', cat: 'PCCL', credits: 1, type: 'Laboratory', pattern: 'LAB_50_50' },
     { code: '1BECL307A', name: 'Ability Enhancement Course Laboratory', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCP308', name: 'Community Project (Project-Based Learning) / Societal Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSS309', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'EEE', 3, 'DOC_VTU_2025_SEM3_4_EEE', [
     { code: '1BMATEE301', name: 'Complex Analysis, Transform Technique and Optimization', cat: 'ASC', credits: 4, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1210,7 +1207,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BEEL306', name: 'Transformers and Generators Lab', cat: 'PCCL', credits: 1, type: 'Laboratory', pattern: 'LAB_50_50' },
     { code: '1BEEL307A', name: 'Ability Enhancement Course Laboratory', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCP308', name: 'Community Project (Project-Based Learning) / Societal Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSS309', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'ME', 3, 'DOC_VTU_2025_SEM3_4_ME', [
     { code: '1BMATM301', name: 'Transforms and Statistics', cat: 'ASC', credits: 4, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1221,7 +1217,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BMEL306', name: 'Computer Aided Machine Drawing Lab', cat: 'PCCL', credits: 2, type: 'Laboratory', pattern: 'LAB_50_50' },
     { code: '1BMEL307A', name: 'Engineering Computation Laboratory (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCP308', name: 'Community Project (Project-Based Learning) / Societal Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSS309', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
 
   // VTU 2025 Sem 4 across all 8 branches — Verified against 4csesyll.pdf, 4issyll.pdf, 4aimlsyll.pdf, 4aidssyll.pdf, 3ecsyll.pdf, 34eeeyll.pdf, 34mecsyll.pdf, 4civilsyll.pdf
@@ -1234,7 +1229,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCSL406A', name: 'Front End Web Development using REACT-JS (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCS407', name: 'Biology for Computer Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'ISE', 4, 'DOC_VTU_2025_SEM4_ISE', [
     { code: '1BCS401', name: 'Discrete Mathematics and Graph Theory', cat: 'ASC', credits: 4, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1245,7 +1239,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCAL406A', name: 'R Programming / Mobile Application Development (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCS407', name: 'Biology for Computer Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'AIML', 4, 'DOC_VTU_2025_SEM4_AIML', [
     { code: '1BAI401', name: 'Discrete Mathematics and Optimization Techniques', cat: 'ASC', credits: 4, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1256,7 +1249,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCAL406A', name: 'R Programming (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCS407', name: 'Biology for Computer Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'AIDS', 4, 'DOC_VTU_2025_SEM4_AIDS', [
     { code: '1BAI401', name: 'Discrete Mathematics and Optimization Techniques', cat: 'ASC', credits: 4, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1267,7 +1259,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCAL406A', name: 'R Programming / NoSQL Databases (AEC Lab)', cat: 'AEC', credits: 1, type: 'Laboratory', pattern: 'SKILL_LAB_50_50' },
     { code: '1BCS407', name: 'Biology for Computer Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'ECE', 4, 'DOC_VTU_2025_SEM3_4_ECE', [
     { code: '1BMATEC401', name: 'Mathematics for Machine Learning', cat: 'ASC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1279,7 +1270,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BEC407', name: 'Biology for Electrical and Electronics Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
     { code: '1BEC409', name: 'Introduction to Analog Communication Systems', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'EEE', 4, 'DOC_VTU_2025_SEM3_4_EEE', [
     { code: '1BEE401', name: 'Electric Motors', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1291,7 +1281,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BEE407', name: 'Biology for Electrical Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
     { code: '1BEE409', name: 'Electric Power Generation and Economics', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
-    { code: '1BNSS409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'ME', 4, 'DOC_VTU_2025_SEM3_4_ME', [
     { code: '1BMATM401', name: 'Complex Analysis and Probability Distributions', cat: 'ASC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1303,7 +1292,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BME407', name: 'Biology for Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
     { code: '1BME409', name: 'Kinematics of Machines', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
   addSem(subjects, 'VTU_2025', 'CV', 4, 'DOC_VTU_2025_SEM4_CV', [
     { code: '1BCV401', name: 'Surveying and Geospatial Techniques', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
@@ -1315,7 +1303,6 @@ export function buildVerifiedVtuCatalog(): VtuSubject[] {
     { code: '1BCV407', name: 'Biology for Civil Engineers', cat: 'BSC', credits: 2, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
     { code: '1BEP408', name: 'Environmental Science Project', cat: 'PROJ', credits: 1, type: 'Project / Internship', pattern: 'PROJECT_50_50' },
     { code: '1BCV409', name: 'Concrete Technology', cat: 'PCC', credits: 3, type: 'Theory', pattern: 'THEORY_50_50_STANDARD' },
-    { code: '1BNSK409', name: 'National Service Scheme / Physical Education / Yoga / Music', cat: 'NCMC', credits: 0, type: 'Mandatory Non-Credit', pattern: 'NCMC_ZERO_CREDIT' },
   ]);
 
   // VTU 2025 Semesters 5–8: INTENTIONALLY NOT SEEDED.

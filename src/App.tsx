@@ -183,14 +183,20 @@ export default function App() {
     : 0;
 
   const effectiveSubjects = React.useMemo(() => {
+    const baseSubjects = subjects.filter(
+      (s) =>
+        !s.subjectCode.includes('NSS') &&
+        !s.subjectCode.includes('NSK') &&
+        !s.subjectName.toLowerCase().includes('national service scheme')
+    );
     if (!supportsAdditionalSkillLabs || activeSkillLabCount <= 0) {
-      return subjects;
+      return baseSubjects;
     }
     const extra: VtuSubject[] = [];
     for (let slot = 1; slot <= activeSkillLabCount; slot++) {
       extra.push(buildAdditionalSkillLabSubject(schemeId, branchCode, semester, slot));
     }
-    return [...subjects, ...extra];
+    return [...baseSubjects, ...extra];
   }, [supportsAdditionalSkillLabs, activeSkillLabCount, subjects, schemeId, branchCode, semester]);
 
   const authHeaders = React.useCallback((): HeadersInit | undefined => {

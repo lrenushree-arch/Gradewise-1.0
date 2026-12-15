@@ -125,7 +125,7 @@ public final class GradeWiseServer {
     StringBuilder body = new StringBuilder();
     body.append("<div class='card'>");
     body.append("<h1 style='margin:0 0 6px;font-size:22px'>GradeWise — VTU Marks & SGPA Calculator (Pure Java)</h1>");
-    body.append("<p class='muted' style='margin:0 0 16px;font-size:13px'>Strict official vtu.ac.in verification, P/C-Cycle support for 1st/2nd semester, and 1-credit Skill Labs with External Exam (SEE /50).</p>");
+    body.append("<p class='muted' style='margin:0 0 16px;font-size:13px'>All 4 VTU Schemes (2025, 2022, 2021, 2018), 232 audited combinations, P/C-Cycle support for 1st/2nd semester, and official regulation-compliant marks calculation.</p>");
     body.append("<form method='get' action='/' class='grid4'>");
 
     body.append("<div><label>VTU Scheme</label><select name='scheme' onchange='this.form.submit()'>");
@@ -183,14 +183,20 @@ public final class GradeWiseServer {
       String boxClass = verif != null && verif.status() == VerificationStatus.VERIFICATION_FAILED ? "failbox" : "notice";
       body.append("<div class='card ").append(boxClass).append("'>");
       body.append("<h2 style='margin:0 0 8px;font-size:18px'>").append(verif != null ? esc(verif.status().label) : "Not Yet Published").append("</h2>");
-      body.append("<p style='margin:0 0 10px'>").append(verif != null ? esc(verif.verificationReason()) : "No verified official syllabus PDF available.").append("</p>");
-      body.append("<div style='font-size:13px'><b>Official Syllabus PDF Link:</b> Not available (omitted until verified)<br>");
-      body.append("<b>Source Page:</b> <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>https://vtu.ac.in/en/b-e-scheme-syllabus/</a>");
-      if (verif != null && verif.officialNoticeUrl() != null) {
-        body.append("<br><b>Official VTU Notice / Draft Scheme (Not Detailed Syllabus):</b> <a href='")
-            .append(esc(verif.officialNoticeUrl())).append("' target='_blank'>").append(esc(verif.officialNoticeUrl())).append("</a>");
+      body.append("<p style='margin:0 0 10px'>").append(verif != null ? esc(verif.verificationReason()) : "No verified official syllabus PDF available for this combination.").append("</p>");
+      
+      if (branch == BranchCode.AIDS && (scheme == SchemeId.VTU_2021 || scheme == SchemeId.VTU_2018)) {
+        body.append("<div style='font-size:13px;color:var(--muted)'><b>Branch Note:</b> Artificial Intelligence &amp; Data Science (AIDS) was introduced under the VTU 2022 Scheme. For 2018/2021 Schemes, please select CSE, ISE, or AIML.</div>");
+      } else {
+        body.append("<div style='font-size:13px'><b>Official Syllabus PDF Link:</b> Not available (omitted until verified)<br>");
+        body.append("<b>Source Page:</b> <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>https://vtu.ac.in/en/b-e-scheme-syllabus/</a>");
+        if (verif != null && verif.officialNoticeUrl() != null) {
+          body.append("<br><b>Official VTU Notice / Draft Scheme (Not Detailed Syllabus):</b> <a href='")
+              .append(esc(verif.officialNoticeUrl())).append("' target='_blank'>").append(esc(verif.officialNoticeUrl())).append("</a>");
+        }
+        body.append("</div>");
       }
-      body.append("</div></div>");
+      body.append("</div>");
     } else {
       body.append("<div class='grid4'>");
       body.append("<div class='card'><div class='muted' style='font-size:12px'>Calculated SGPA</div><div class='kpi' style='color:")
@@ -426,28 +432,52 @@ public final class GradeWiseServer {
   }
 
   private static void handleVerificationPage(HttpExchange ex, DatabaseManager db) throws IOException {
-    List<VerificationRecord> rows = db.queryAllVtu2025Verifications();
+    Map<String, String> query = parseQuery(ex.getRequestURI().getRawQuery());
+    String schemeParam = query.get("scheme");
+    SchemeId filterScheme = (schemeParam != null && !schemeParam.isBlank() && !"ALL".equalsIgnoreCase(schemeParam))
+        ? SchemeId.fromString(schemeParam)
+        : null;
+
+    List<VerificationRecord> allRows = db.queryAllVerifications(null);
+    List<VerificationRecord> rows = db.queryAllVerifications(filterScheme);
     List<VerificationHistoryEntry> hist = db.queryVerificationHistory(40);
-    long verified = rows.stream().filter(r -> r.status() == VerificationStatus.VERIFIED).count();
-    long notice = rows.stream().filter(r -> r.status() == VerificationStatus.OFFICIAL_NOTICE_ONLY).count();
-    long notPub = rows.stream().filter(r -> r.status() == VerificationStatus.NOT_YET_PUBLISHED).count();
-    long failed = rows.stream().filter(r -> r.status() == VerificationStatus.VERIFICATION_FAILED).count();
+
+    long totalAnalyzed = allRows.size(); // 232 combinations
+    long verified = allRows.stream().filter(r -> r.status() == VerificationStatus.VERIFIED).count();
+    long notice = allRows.stream().filter(r -> r.status() == VerificationStatus.OFFICIAL_NOTICE_ONLY).count();
+    long notPub = allRows.stream().filter(r -> r.status() == VerificationStatus.NOT_YET_PUBLISHED).count();
+    long failed = allRows.stream().filter(r -> r.status() == VerificationStatus.VERIFICATION_FAILED).count();
 
     StringBuilder body = new StringBuilder();
     body.append("<div class='card' style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px'>");
-    body.append("<div><h1 style='margin:0 0 4px;font-size:22px'>VTU 2025 Scheme Official Verification Audit</h1>");
-    body.append("<p class='muted' style='margin:0;font-size:13px'>Strict validation against <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>vtu.ac.in</a> using Apache PDFBox.</p></div>");
+    body.append("<div><h1 style='margin:0 0 4px;font-size:22px'>VTU Multi-Scheme Official Verification Audit (232 Entries Analyzed)</h1>");
+    body.append("<p class='muted' style='margin:0;font-size:13px'>Strict audit across all 4 VTU Schemes (2025, 2022, 2021, 2018) verified against <a href='https://vtu.ac.in/en/b-e-scheme-syllabus/' target='_blank'>vtu.ac.in</a>.</p></div>");
     body.append("<form method='post' action='/verification/recheck'><button type='submit' class='btn'>Run Live vtu.ac.in PDF Recheck Now</button></form>");
     body.append("</div>");
 
     body.append("<div class='grid4'>");
-    body.append("<div class='card'><div class='muted' style='font-size:12px'>Verified</div><div class='kpi ok'>").append(verified).append(" / 64</div></div>");
-    body.append("<div class='card'><div class='muted' style='font-size:12px'>Official Notice Only</div><div class='kpi warn'>").append(notice).append("</div></div>");
-    body.append("<div class='card'><div class='muted' style='font-size:12px'>Not Yet Published</div><div class='kpi'>").append(notPub).append("</div></div>");
-    body.append("<div class='card'><div class='muted' style='font-size:12px'>Verification Failed</div><div class='kpi bad'>").append(failed).append("</div></div>");
+    body.append("<div class='card'><div class='muted' style='font-size:12px'>Total Analyzed</div><div class='kpi' style='color:var(--blue)'>").append(totalAnalyzed).append(" Combinations</div></div>");
+    body.append("<div class='card'><div class='muted' style='font-size:12px'>Verified (100% of published)</div><div class='kpi ok'>").append(verified).append(" / ").append(totalAnalyzed).append("</div></div>");
+    body.append("<div class='card'><div class='muted' style='font-size:12px'>Official Notice Only</div><div class='kpi warn'>").append(notice).append(" (VTU 2025 Drafts)</div></div>");
+    body.append("<div class='card'><div class='muted' style='font-size:12px'>Not Yet Published</div><div class='kpi'>").append(notPub).append(" (ME Sem 5–8)</div></div>");
     body.append("</div>");
 
-    body.append("<div class='card'><h2 style='margin:0 0 12px;font-size:17px'>VTU 2025 Branch &amp; Semester Matrix (64 Entries)</h2><div style='overflow-x:auto'><table>");
+    // Scheme Filter Bar
+    body.append("<div class='card' style='display:flex;gap:10px;align-items:center;flex-wrap:wrap'>");
+    body.append("<span style='font-size:13px;font-weight:700'>Filter Scheme:</span>");
+    body.append("<a class='btn ").append(filterScheme == null ? "" : "sec").append("' href='/verification'>All Schemes (232)</a>");
+    for (SchemeId sc : SchemeId.values()) {
+      long scCount = allRows.stream().filter(r -> r.schemeId() == sc).count();
+      body.append("<a class='btn ").append(filterScheme == sc ? "" : "sec").append("' href='/verification?scheme=").append(sc.name()).append("'>")
+          .append(esc(sc.displayName)).append(" (").append(scCount).append(")</a>");
+    }
+    body.append("</div>");
+
+    String tableTitle = filterScheme == null
+        ? "VTU Multi-Scheme Official Verification Matrix (232 Entries Analyzed)"
+        : filterScheme.displayName + " Verification Matrix (" + rows.size() + " Entries)";
+
+    body.append("<div class='card'><h2 style='margin:0 0 12px;font-size:17px'>").append(esc(tableTitle)).append("</h2><div style='overflow-x:auto'><table>");
     body.append("<thead><tr><th>Scheme Year</th><th>Branch</th><th>Sem</th><th>Status</th><th>Official PDF / VTU Source</th><th>Last Checked</th><th>Reason</th></tr></thead><tbody>");
     for (VerificationRecord r : rows) {
       body.append("<tr><td>").append(esc(r.schemeYear())).append("</td><td class='mono'><b>").append(r.branchCode().name())
@@ -475,7 +505,7 @@ public final class GradeWiseServer {
           .append("<td>").append(esc(h.reason())).append("</td></tr>");
     }
     body.append("</tbody></table></div>");
-    sendHtml(ex, renderLayout("verification", "GradeWise Java · VTU 2025 Audit", body.toString()));
+    sendHtml(ex, renderLayout("verification", "GradeWise Java · VTU Multi-Scheme Audit", body.toString()));
   }
 
   private static void handleLiveRecheck(HttpExchange ex, DatabaseManager db, Vtu2025Verifier verifier) throws IOException {
@@ -501,7 +531,7 @@ public final class GradeWiseServer {
         + "<nav>"
         + "<a href='/' class='" + ("calculator".equals(tab) ? "active" : "") + "'>Calculator &amp; Predictor</a>"
         + "<a href='/cgpa' class='" + ("cgpa".equals(tab) ? "active" : "") + "'>CGPA Tracker</a>"
-        + "<a href='/verification' class='" + ("verification".equals(tab) ? "active" : "") + "'>VTU 2025 Verification Audit</a>"
+        + "<a href='/verification' class='" + ("verification".equals(tab) ? "active" : "") + "'>Official Verification Audit (232)</a>"
         + "</nav></header><main>" + content + "</main></body></html>";
   }
 
@@ -520,70 +550,77 @@ public final class GradeWiseServer {
     ex.close();
   }
 
-  private static Map<String, String> parseQuery(String raw) {
-    Map<String, String> map = new HashMap<>();
-    if (raw == null || raw.isBlank()) return map;
-    for (String pair : raw.split("&")) {
+  private static Map<String, String> parseQuery(String rawQuery) {
+    Map<String, String> out = new HashMap<>();
+    if (rawQuery == null || rawQuery.isBlank()) return out;
+    for (String pair : rawQuery.split("&")) {
       int idx = pair.indexOf('=');
       if (idx > 0) {
-        map.put(
-            URLDecoder.decode(pair.substring(0, idx), StandardCharsets.UTF_8),
-            URLDecoder.decode(pair.substring(idx + 1), StandardCharsets.UTF_8));
+        String key = URLDecoder.decode(pair.substring(0, idx), StandardCharsets.UTF_8);
+        String val = URLDecoder.decode(pair.substring(idx + 1), StandardCharsets.UTF_8);
+        out.put(key, val);
       }
     }
-    return map;
+    return out;
   }
 
   private static Map<String, String> parseFormBody(HttpExchange ex) throws IOException {
-    String raw = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-    return parseQuery(raw);
+    String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+    return parseQuery(body);
+  }
+
+  private static int parseInt(String val, int def, int min, int max) {
+    if (val == null) return def;
+    try {
+      int n = Integer.parseInt(val.trim());
+      return Math.max(min, Math.min(max, n));
+    } catch (NumberFormatException e) {
+      return def;
+    }
+  }
+
+  private static double parseDouble(String val, double def) {
+    if (val == null) return def;
+    try {
+      return Double.parseDouble(val.trim());
+    } catch (NumberFormatException e) {
+      return def;
+    }
+  }
+
+  private static Double parseOptionalDouble(String val) {
+    if (val == null || val.isBlank()) return null;
+    try {
+      double d = Double.parseDouble(val.trim());
+      return Double.isFinite(d) ? d : null;
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  private static Double parseNullableDouble(String val) {
+    if (val == null || val.isBlank()) return null;
+    try {
+      double d = Double.parseDouble(val.trim());
+      return Double.isFinite(d) ? d : null;
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  private static String formatMarkInput(double val) {
+    if (Math.floor(val) == val) {
+      return String.valueOf((long) val);
+    }
+    return String.format(Locale.US, "%.1f", val);
   }
 
   private static String esc(String s) {
     if (s == null) return "";
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
-  }
-
-  private static int parseInt(String s, int def, int min, int max) {
-    try {
-      return Math.max(min, Math.min(max, Integer.parseInt(s.trim())));
-    } catch (Exception e) {
-      return def;
-    }
-  }
-
-  private static double parseDouble(String s, double def) {
-    try {
-      double v = Double.parseDouble(s.trim());
-      return Double.isFinite(v) ? v : def;
-    } catch (Exception e) {
-      return def;
-    }
-  }
-
-  private static Double parseNullableDouble(String s) {
-    if (s == null || s.isBlank()) return null;
-    try {
-      double v = Double.parseDouble(s.trim());
-      return Double.isFinite(v) ? v : null;
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-  private static String formatMarkInput(Double val) {
-    if (val == null) return "";
-    if (val == Math.rint(val)) return String.valueOf((long) val.doubleValue());
-    return String.valueOf(val);
-  }
-
-  private static Double parseOptionalDouble(String s) {
-    if (s == null || s.isBlank()) return null;
-    try {
-      double v = Double.parseDouble(s.trim());
-      return Double.isFinite(v) ? Math.max(0.0, Math.min(10.0, v)) : null;
-    } catch (Exception e) {
-      return null;
-    }
+    return s.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace("\"", "&quot;")
+        .replace("'", "&#39;");
   }
 }

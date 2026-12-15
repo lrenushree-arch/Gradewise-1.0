@@ -330,6 +330,10 @@ function seedCatalogIfEmpty(db: DatabaseSync) {
     db.exec(
       "DELETE FROM vtu_subjects WHERE semester <= 2 AND cycle = 'ALL' AND source_doc_id NOT LIKE 'DOC_INGEST_%' AND source_doc_id NOT LIKE 'DOC_ADMIN_%'"
     );
+    // Purge NSS mandatory non-credit courses from calculator catalog
+    db.exec(
+      "DELETE FROM vtu_subjects WHERE (subject_code LIKE '%NSS%' OR subject_code LIKE '%NSK%' OR subject_name LIKE '%National Service Scheme%') AND source_doc_id NOT LIKE 'DOC_INGEST_%' AND source_doc_id NOT LIKE 'DOC_ADMIN_%'"
+    );
 
     const docOverrideRows = db
       .prepare('SELECT doc_id FROM doc_overrides')

@@ -26,7 +26,18 @@ public final class VtuCalculator {
     return 0;
   }
 
-  public static String letterGradeFor(int gp) {
+  public static String letterGradeFor(int gp, SchemeId scheme) {
+    if (scheme == SchemeId.VTU_2018) {
+      return switch (gp) {
+        case 10 -> "S";
+        case 9 -> "A";
+        case 8 -> "B";
+        case 7 -> "C";
+        case 6 -> "D";
+        case 5, 4 -> "E";
+        default -> "F";
+      };
+    }
     return switch (gp) {
       case 10 -> "O";
       case 9 -> "A+";
@@ -37,6 +48,10 @@ public final class VtuCalculator {
       case 4 -> "P";
       default -> "F";
     };
+  }
+
+  public static String letterGradeFor(int gp) {
+    return letterGradeFor(gp, SchemeId.VTU_2025);
   }
 
   private static boolean isEntered(Double val) {
@@ -144,7 +159,7 @@ public final class VtuCalculator {
     boolean passedOverall = passedCie && passedSee && total >= p.minTotalPass;
 
     int gp = gradePointFor(total, passedOverall, s.schemeId());
-    String letter = letterGradeFor(gp);
+    String letter = letterGradeFor(gp, s.schemeId());
     String status =
         passedOverall
             ? "PASS"

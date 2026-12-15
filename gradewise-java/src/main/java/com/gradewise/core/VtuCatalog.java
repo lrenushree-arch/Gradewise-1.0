@@ -143,7 +143,6 @@ public final class VtuCatalog {
       add(list, SchemeId.VTU_2025, b, 3, FirstYearCycle.ALL, "1BCSL306", "Data Structures Laboratory", "PCCL", 1, AssessmentPattern.LAB_50_50, csSem3Pdf);
       add(list, SchemeId.VTU_2025, b, 3, FirstYearCycle.ALL, aec, aecName, "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, csSem3Pdf);
       add(list, SchemeId.VTU_2025, b, 3, FirstYearCycle.ALL, "1BCP308", "Community Project (PBL)", "PROJ", 1, AssessmentPattern.PROJECT_50_50, csSem3Pdf);
-      add(list, SchemeId.VTU_2025, b, 3, FirstYearCycle.ALL, "1BNSS309", "NSS / Physical Education / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, csSem3Pdf);
     }
 
     // CSE Sem 4
@@ -156,7 +155,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.CSE, 4, FirstYearCycle.ALL, "1BCSL406A", "Front End Web Development (ReactJS)", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, cse4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CSE, 4, FirstYearCycle.ALL, "1BCS407", "Biology for Computer Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, cse4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CSE, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, cse4Pdf);
-    add(list, SchemeId.VTU_2025, BranchCode.CSE, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / Physical Education / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, cse4Pdf);
 
     // ISE Sem 4
     String ise4Pdf = "https://vtu.ac.in/pdf/2025syll3to8/4issyll.pdf";
@@ -168,7 +166,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.ISE, 4, FirstYearCycle.ALL, "1BCAL406A", "R Programming / Mobile App Dev (AEC)", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, ise4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.ISE, 4, FirstYearCycle.ALL, "1BCS407", "Biology for Computer Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, ise4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.ISE, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, ise4Pdf);
-    add(list, SchemeId.VTU_2025, BranchCode.ISE, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / Physical Education / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, ise4Pdf);
 
     // AIML & AIDS Sem 4
     for (BranchCode b : new BranchCode[] {BranchCode.AIML, BranchCode.AIDS}) {
@@ -183,7 +180,6 @@ public final class VtuCatalog {
       add(list, SchemeId.VTU_2025, b, 4, FirstYearCycle.ALL, "1BCAL406A", "R Programming (AEC Lab)", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, pdf);
       add(list, SchemeId.VTU_2025, b, 4, FirstYearCycle.ALL, "1BCS407", "Biology for Computer Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, pdf);
       add(list, SchemeId.VTU_2025, b, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, pdf);
-      add(list, SchemeId.VTU_2025, b, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / Physical Education / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, pdf);
     }
 
     // ECE Sem 3 & 4
@@ -196,7 +192,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 3, FirstYearCycle.ALL, "1BECL306", "Analog Electronics & Linear IC Lab", "PCCL", 1, AssessmentPattern.LAB_50_50, ecPdf);
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 3, FirstYearCycle.ALL, "1BECL307A", "Ability Enhancement Lab", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, ecPdf);
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 3, FirstYearCycle.ALL, "1BCP308", "Community Project (PBL)", "PROJ", 1, AssessmentPattern.PROJECT_50_50, ecPdf);
-    add(list, SchemeId.VTU_2025, BranchCode.ECE, 3, FirstYearCycle.ALL, "1BNSS309", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, ecPdf);
 
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BMATEC401", "Mathematics for Machine Learning", "ASC", 3, AssessmentPattern.THEORY_50_50_STANDARD, ecPdf);
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BEC402", "Applied Computer Organization & Microcontroller", "IPCC", 4, AssessmentPattern.THEORY_50_50_STANDARD, ecPdf);
@@ -207,7 +202,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BEC407", "Biology for Electrical & Electronics Engg", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, ecPdf);
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, ecPdf);
     add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BEC409", "Analog Communication Systems", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, ecPdf);
-    add(list, SchemeId.VTU_2025, BranchCode.ECE, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, ecPdf);
 
     // EEE Sem 3 & 4
     String eePdf = "https://vtu.ac.in/pdf/2025syll3to8/34eeeyll.pdf";
@@ -219,7 +213,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 3, FirstYearCycle.ALL, "1BEEL306", "Transformers & Generators Lab", "PCCL", 1, AssessmentPattern.LAB_50_50, eePdf);
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 3, FirstYearCycle.ALL, "1BEEL307A", "Ability Enhancement Lab", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, eePdf);
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 3, FirstYearCycle.ALL, "1BCP308", "Community Project (PBL)", "PROJ", 1, AssessmentPattern.PROJECT_50_50, eePdf);
-    add(list, SchemeId.VTU_2025, BranchCode.EEE, 3, FirstYearCycle.ALL, "1BNSS309", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, eePdf);
 
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BEE401", "Electric Motors", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, eePdf);
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BEE402", "Microcontroller", "IPCC", 4, AssessmentPattern.THEORY_50_50_STANDARD, eePdf);
@@ -230,7 +223,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BEE407", "Biology for Electrical Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, eePdf);
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, eePdf);
     add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BEE409", "Electric Power Generation & Economics", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, eePdf);
-    add(list, SchemeId.VTU_2025, BranchCode.EEE, 4, FirstYearCycle.ALL, "1BNSS409", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, eePdf);
 
     // ME Sem 3 & 4
     String mePdf = "https://vtu.ac.in/pdf/2025syll3to8/34mecsyll.pdf";
@@ -242,7 +234,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.ME, 3, FirstYearCycle.ALL, "1BMEL306", "Computer Aided Machine Drawing Lab", "PCCL", 2, AssessmentPattern.LAB_50_50, mePdf);
     add(list, SchemeId.VTU_2025, BranchCode.ME, 3, FirstYearCycle.ALL, "1BMEL307A", "Engineering Computation Lab", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, mePdf);
     add(list, SchemeId.VTU_2025, BranchCode.ME, 3, FirstYearCycle.ALL, "1BCP308", "Community Project (PBL)", "PROJ", 1, AssessmentPattern.PROJECT_50_50, mePdf);
-    add(list, SchemeId.VTU_2025, BranchCode.ME, 3, FirstYearCycle.ALL, "1BNSS309", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, mePdf);
 
     add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BMATM401", "Complex Analysis and Probability Distributions", "ASC", 3, AssessmentPattern.THEORY_50_50_STANDARD, mePdf);
     add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BME402", "Manufacturing Technology - II", "IPCC", 4, AssessmentPattern.THEORY_50_50_STANDARD, mePdf);
@@ -253,7 +244,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BME407", "Biology for Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, mePdf);
     add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, mePdf);
     add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BME409", "Kinematics of Machines", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, mePdf);
-    add(list, SchemeId.VTU_2025, BranchCode.ME, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, mePdf);
 
     // CV Sem 3 & 4
     String cv3Pdf = "https://vtu.ac.in/pdf/2025syll3to8/3civilsyll.pdf";
@@ -266,7 +256,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.CV, 3, FirstYearCycle.ALL, "1BCVL306", "Building CAD & 3D Modelling Lab", "PCCL", 1, AssessmentPattern.LAB_50_50, cv3Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CV, 3, FirstYearCycle.ALL, "1BCVL307A", "MATLAB & Spreadsheet Lab", "AEC", 1, AssessmentPattern.SKILL_LAB_50_50, cv3Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CV, 3, FirstYearCycle.ALL, "1BCP308", "Community Project (PBL)", "PROJ", 1, AssessmentPattern.PROJECT_50_50, cv3Pdf);
-    add(list, SchemeId.VTU_2025, BranchCode.CV, 3, FirstYearCycle.ALL, "1BNSS309", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, cv3Pdf);
 
     add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BCV401", "Surveying and Geospatial Techniques", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, cv4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BCV402", "Water Supply and Sanitary Engineering", "IPCC", 4, AssessmentPattern.THEORY_50_50_STANDARD, cv4Pdf);
@@ -277,7 +266,6 @@ public final class VtuCatalog {
     add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BCV407", "Biology for Civil Engineers", "BSC", 2, AssessmentPattern.THEORY_50_50_STANDARD, cv4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BEP408", "Environmental Science Project", "PROJ", 1, AssessmentPattern.PROJECT_50_50, cv4Pdf);
     add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BCV409", "Concrete Technology", "PCC", 3, AssessmentPattern.THEORY_50_50_STANDARD, cv4Pdf);
-    add(list, SchemeId.VTU_2025, BranchCode.CV, 4, FirstYearCycle.ALL, "1BNSK409", "NSS / PE / Yoga", "NCMC", 0, AssessmentPattern.NCMC_ZERO_CREDIT, cv4Pdf);
 
     // NOTE: VTU 2025 Semesters 5-8 are INTENTIONALLY NOT SEEDED.
     // Detailed module-wise PDFs for Sem 5-8 have not been published on vtu.ac.in.

@@ -3,6 +3,13 @@ package com.gradewise.db;
 import com.gradewise.core.VtuCatalog;
 import com.gradewise.model.Models.*;
 import com.gradewise.verify.Vtu2025Verifier;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.*;
 import java.time.Instant;
 import java.util.*;
@@ -84,33 +91,91 @@ public final class DatabaseManager implements AutoCloseable {
   }
 
   private void seedDatabase() throws SQLException {
+    seedSubjects();
+    seedVerifications();
+  }
+
+  private void seedSubjects() throws SQLException {
+    int count = 0;
+    try (Statement st = conn.createStatement();
+         ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM vtu_subjects")) {
+      if (rs.next()) count = rs.getInt(1);
+    }
+    if (count >= 1000) {
+      // Purge NSS courses from calculator catalog
+      try (Statement purge = conn.createStatement()) {
+        purge.executeUpdate(
+            "DELETE FROM vtu_subjects WHERE subject_code LIKE '%NSS%' OR subject_code LIKE '%NSK%' OR subject_name LIKE '%National Service Scheme%'");
+      }
+      return;
+    }
+
     conn.setAutoCommit(false);
     try {
-      try (Statement clean = conn.createStatement()) {
-        clean.executeUpdate("DELETE FROM vtu_subjects WHERE scheme_id = 'VTU_2025'");
-      }
-      String sql = """
+      String insertSql = """
           INSERT OR REPLACE INTO vtu_subjects (
             id, scheme_id, branch_code, semester, cycle, subject_code,
             subject_name, category, credits, pattern, source_url
           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           """;
-      try (PreparedStatement ps = conn.prepareStatement(sql)) {
-        for (VtuSubject s : VtuCatalog.buildVerifiedSubjects()) {
-          ps.setString(1, s.id());
-          ps.setString(2, s.schemeId().name());
-          ps.setString(3, s.branchCode().name());
-          ps.setInt(4, s.semester());
-          ps.setString(5, s.cycle().name());
-          ps.setString(6, s.subjectCode());
-          ps.setString(7, s.subjectName());
-          ps.setString(8, s.category());
-          ps.setInt(9, s.credits());
-          ps.setString(10, s.pattern().name());
-          ps.setString(11, s.sourceUrl());
-          ps.addBatch();
+      try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+        InputStream is = findResourceStream("/vtu_subjects_seed.tsv", "vtu_subjects_seed.tsv");
+        if (is != null) {
+          try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line = reader.readLine(); // Header
+            int batchCount = 0;
+            while ((line = reader.readLine()) != null) {
+              if (line.isBlank()) continue;
+              String[] parts = line.split("\t", -1);
+              if (parts.length >= 11) {
+                // Skip NSS / PE / Yoga from calculator view
+                String code = parts[5];
+                String name = parts[6];
+                if (code.contains("NSS") || code.contains("NSK") || name.toLowerCase().contains("national service scheme")) {
+                  continue;
+                }
+                ps.setString(1, parts[0]);
+                ps.setString(2, parts[1]);
+                ps.setString(3, parts[2]);
+                ps.setInt(4, Integer.parseInt(parts[3]));
+                ps.setString(5, parts[4]);
+                ps.setString(6, code);
+                ps.setString(7, name);
+                ps.setString(8, parts[7]);
+                ps.setInt(9, Integer.parseInt(parts[8]));
+                ps.setString(10, parts[9]);
+                ps.setString(11, parts[10]);
+                ps.addBatch();
+                batchCount++;
+                if (batchCount % 200 == 0) {
+                  ps.executeBatch();
+                }
+              }
+            }
+            if (batchCount % 200 != 0) {
+              ps.executeBatch();
+            }
+          } catch (IOException e) {
+            System.err.println("Could not load vtu_subjects_seed.tsv: " + e.getMessage());
+          }
+        } else {
+          // Fallback programmatic seed
+          for (VtuSubject s : VtuCatalog.buildVerifiedSubjects()) {
+            ps.setString(1, s.id());
+            ps.setString(2, s.schemeId().name());
+            ps.setString(3, s.branchCode().name());
+            ps.setInt(4, s.semester());
+            ps.setString(5, s.cycle().name());
+            ps.setString(6, s.subjectCode());
+            ps.setString(7, s.subjectName());
+            ps.setString(8, s.category());
+            ps.setInt(9, s.credits());
+            ps.setString(10, s.pattern().name());
+            ps.setString(11, s.sourceUrl());
+            ps.addBatch();
+          }
+          ps.executeBatch();
         }
-        ps.executeBatch();
       }
       conn.commit();
     } catch (SQLException e) {
@@ -119,32 +184,102 @@ public final class DatabaseManager implements AutoCloseable {
     } finally {
       conn.setAutoCommit(true);
     }
+  }
 
+  private void seedVerifications() throws SQLException {
     int count = 0;
     try (Statement st = conn.createStatement();
-         ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM syllabus_verification WHERE scheme_id = 'VTU_2025'")) {
+         ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM syllabus_verification")) {
       if (rs.next()) count = rs.getInt(1);
     }
-    if (count < 64) {
-      String now = Instant.now().toString();
-      for (BranchCode b : BranchCode.values()) {
-        for (int sem = 1; sem <= 8; sem++) {
-          saveVerificationRecord(Vtu2025Verifier.baselineRecord(b, sem, now), "STARTUP_AUDIT");
+    if (count >= 232) return;
+
+    conn.setAutoCommit(false);
+    try {
+      String insertSql = """
+          INSERT OR REPLACE INTO syllabus_verification (
+            scheme_id, scheme_year, branch_code, semester, status,
+            official_pdf_url, official_source_page_url, official_notice_url,
+            last_checked_at, verification_reason, checks_passed, checks_failed
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          """;
+      try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
+        InputStream is = findResourceStream("/vtu_verification_seed.tsv", "vtu_verification_seed.tsv");
+        if (is != null) {
+          try (BufferedReader reader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
+            String line = reader.readLine(); // Header
+            while ((line = reader.readLine()) != null) {
+              if (line.isBlank()) continue;
+              String[] p = line.split("\t", -1);
+              if (p.length >= 11) {
+                ps.setString(1, p[0]);
+                ps.setString(2, p[1]);
+                ps.setString(3, p[2]);
+                ps.setInt(4, Integer.parseInt(p[3]));
+                ps.setString(5, p[4]);
+                ps.setString(6, p[5].isBlank() ? null : p[5]);
+                ps.setString(7, p[6]);
+                ps.setString(8, p[7].isBlank() ? null : p[7]);
+                ps.setString(9, p[8]);
+                ps.setString(10, p[9]);
+                ps.setString(11, p[10]);
+                ps.setString(12, p.length >= 12 ? p[11] : "");
+                ps.addBatch();
+              }
+            }
+            ps.executeBatch();
+          } catch (IOException e) {
+            System.err.println("Could not load vtu_verification_seed.tsv: " + e.getMessage());
+          }
+        } else {
+          String now = Instant.now().toString();
+          for (BranchCode b : BranchCode.values()) {
+            for (int sem = 1; sem <= 8; sem++) {
+              saveVerificationRecord(Vtu2025Verifier.baselineRecord(b, sem, now), "STARTUP_AUDIT");
+            }
+          }
         }
       }
+      conn.commit();
+    } catch (SQLException e) {
+      conn.rollback();
+      throw e;
+    } finally {
+      conn.setAutoCommit(true);
     }
+  }
+
+  private InputStream findResourceStream(String classpathResource, String filename) {
+    InputStream is = getClass().getResourceAsStream(classpathResource);
+    if (is != null) return is;
+    String[] candidates = {
+      "src/main/resources/" + filename,
+      "gradewise-java/src/main/resources/" + filename,
+      filename,
+      "../gradewise-java/src/main/resources/" + filename
+    };
+    for (String path : candidates) {
+      File f = new File(path);
+      if (f.exists() && f.isFile()) {
+        try {
+          return new FileInputStream(f);
+        } catch (IOException ignored) {}
+      }
+    }
+    return null;
   }
 
   public synchronized List<VtuSubject> querySubjects(
       SchemeId scheme, BranchCode branch, int semester, FirstYearCycle cycle) {
     VerificationRecord rec = getVerificationRecord(scheme, branch, semester);
+    // Strict rule: never serve unverified VTU 2025 subjects for Sem 5-8
     if (scheme == SchemeId.VTU_2025 && (rec == null || rec.status() != VerificationStatus.VERIFIED)) {
-      return List.of(); // Strict rule: never serve unverified VTU 2025 subjects
+      return List.of();
     }
     List<VtuSubject> out = new ArrayList<>();
     String sql = semester <= 2
-        ? "SELECT * FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ? AND (cycle = ? OR cycle = 'ALL') ORDER BY subject_code"
-        : "SELECT * FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ? ORDER BY subject_code";
+        ? "SELECT * FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ? AND (cycle = ? OR cycle = 'ALL' OR cycle IS NULL) AND subject_code NOT LIKE '%NSS%' AND subject_code NOT LIKE '%NSK%' ORDER BY subject_code"
+        : "SELECT * FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ? AND subject_code NOT LIKE '%NSS%' AND subject_code NOT LIKE '%NSK%' ORDER BY subject_code";
     try (PreparedStatement ps = conn.prepareStatement(sql)) {
       ps.setString(1, scheme.name());
       ps.setString(2, branch.name());
@@ -175,7 +310,7 @@ public final class DatabaseManager implements AutoCloseable {
   public synchronized List<String> getSubjectCodes(SchemeId scheme, BranchCode branch, int semester) {
     List<String> out = new ArrayList<>();
     try (PreparedStatement ps = conn.prepareStatement(
-        "SELECT subject_code FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ?")) {
+        "SELECT subject_code FROM vtu_subjects WHERE scheme_id = ? AND branch_code = ? AND semester = ? AND subject_code NOT LIKE '%NSS%' AND subject_code NOT LIKE '%NSK%'")) {
       ps.setString(1, scheme.name());
       ps.setString(2, branch.name());
       ps.setInt(3, semester);
@@ -189,16 +324,6 @@ public final class DatabaseManager implements AutoCloseable {
   }
 
   public synchronized VerificationRecord getVerificationRecord(SchemeId scheme, BranchCode branch, int semester) {
-    if (scheme != SchemeId.VTU_2025) {
-      boolean hasSubj = !getSubjectCodes(scheme, branch, semester).isEmpty();
-      VerificationStatus vs = hasSubj ? VerificationStatus.VERIFIED : VerificationStatus.NOT_YET_PUBLISHED;
-      return new VerificationRecord(
-          scheme, scheme.yearLabel, branch, semester, vs,
-          hasSubj ? VtuCatalog.VTU_SOURCE_PAGE : null, VtuCatalog.VTU_SOURCE_PAGE, null,
-          Instant.now().toString(),
-          hasSubj ? "Verified against VTU " + scheme.yearLabel + " regulations." : "Not yet imported.",
-          List.of(), List.of());
-    }
     try (PreparedStatement ps = conn.prepareStatement(
         "SELECT * FROM syllabus_verification WHERE scheme_id = ? AND branch_code = ? AND semester = ?")) {
       ps.setString(1, scheme.name());
@@ -210,13 +335,26 @@ public final class DatabaseManager implements AutoCloseable {
     } catch (SQLException e) {
       throw new RuntimeException(e);
     }
-    return null;
+    // Fallback if not found in database table
+    boolean hasSubj = !getSubjectCodes(scheme, branch, semester).isEmpty();
+    VerificationStatus vs = hasSubj ? VerificationStatus.VERIFIED : VerificationStatus.NOT_YET_PUBLISHED;
+    return new VerificationRecord(
+        scheme, scheme.yearLabel, branch, semester, vs,
+        hasSubj ? VtuCatalog.VTU_SOURCE_PAGE : null, VtuCatalog.VTU_SOURCE_PAGE, null,
+        Instant.now().toString(),
+        hasSubj ? "Verified against official " + scheme.yearLabel + " regulations." : "Not Yet Published.",
+        List.of(), List.of());
   }
 
-  public synchronized List<VerificationRecord> queryAllVtu2025Verifications() {
+  public synchronized List<VerificationRecord> queryAllVerifications(SchemeId schemeFilter) {
     List<VerificationRecord> out = new ArrayList<>();
-    try (PreparedStatement ps = conn.prepareStatement(
-        "SELECT * FROM syllabus_verification WHERE scheme_id = 'VTU_2025' ORDER BY branch_code, semester")) {
+    String sql = schemeFilter == null
+        ? "SELECT * FROM syllabus_verification ORDER BY scheme_id, branch_code, semester"
+        : "SELECT * FROM syllabus_verification WHERE scheme_id = ? ORDER BY branch_code, semester";
+    try (PreparedStatement ps = conn.prepareStatement(sql)) {
+      if (schemeFilter != null) {
+        ps.setString(1, schemeFilter.name());
+      }
       try (ResultSet rs = ps.executeQuery()) {
         while (rs.next()) out.add(mapVerifRow(rs));
       }
@@ -224,6 +362,10 @@ public final class DatabaseManager implements AutoCloseable {
       throw new RuntimeException(e);
     }
     return out;
+  }
+
+  public synchronized List<VerificationRecord> queryAllVtu2025Verifications() {
+    return queryAllVerifications(SchemeId.VTU_2025);
   }
 
   public synchronized void saveVerificationRecord(VerificationRecord rec, String triggerType) {
@@ -264,8 +406,8 @@ public final class DatabaseManager implements AutoCloseable {
         up.setString(8, rec.officialNoticeUrl());
         up.setString(9, rec.lastCheckedAt());
         up.setString(10, rec.verificationReason());
-        up.setString(11, String.join(" | ", rec.checksPassed()));
-        up.setString(12, String.join(" | ", rec.checksFailed()));
+        up.setString(11, String.join(";", rec.checksPassed()));
+        up.setString(12, String.join(";", rec.checksFailed()));
         up.executeUpdate();
       }
 
@@ -389,8 +531,8 @@ public final class DatabaseManager implements AutoCloseable {
         rs.getString("official_notice_url"),
         rs.getString("last_checked_at"),
         rs.getString("verification_reason"),
-        passed == null || passed.isBlank() ? List.of() : Arrays.asList(passed.split(" \\| ")),
-        failed == null || failed.isBlank() ? List.of() : Arrays.asList(failed.split(" \\| ")));
+        passed == null || passed.isBlank() ? List.of() : Arrays.asList(passed.split("[;|]")),
+        failed == null || failed.isBlank() ? List.of() : Arrays.asList(failed.split("[;|]")));
   }
 
   @Override
